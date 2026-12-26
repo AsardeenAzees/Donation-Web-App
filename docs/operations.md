@@ -224,7 +224,8 @@ commit;
 | CLI tries a local database or Docker | Confirm the locked CLI version, linked reference and `db push --remote`. Use `--use-api` for the function. |
 | Missing table, function or blank landing page | Check all four migrations on the same Supabase project as the public key. Verify Data API access to `public` and whether the Free project is paused. |
 | Google redirect mismatch | Google must point at the Supabase callback. Supabase must allow the frontend's exact `/auth` URL. Verify test-user membership. |
-| Login works but profile save fails | Verify `exchange`, `SITE_ORIGIN`, the widget hostname and both Turnstile keys. Inspect the Edge logs using the displayed reference. |
+| Login works but profile save fails | Check the browser Network tab for `OPTIONS /functions/v1/exchange`. A 404 with `NOT_FOUND` means the function is missing on the targeted project. Deploy it using step 5. For 403 check `SITE_ORIGIN` against the exact browser origin without a trailing slash. For `CAPTCHA`, verify the widget hostname and the paired site key and `TURNSTILE_SECRET`. |
+| Cloudflare sends the user to `/app` on sign-in or refresh | Keep the 200 rewrites in `public/_redirects` pointed at `/app`. Workers redirects explicit `/app.html` to its extensionless URL. Rebuild and check that `/auth` and `/dashboard` return 200 directly. |
 | Empty listings | Check the live flag, active verified membership, request approval and deadlines. Local fictional data is deliberately absent. |
 | Admin menu missing | Check the profile UUID, bootstrap result and AAL2 session. Refresh after successfully verifying the authenticator. |
 | IIS 404 on refresh or 500.19 | Verify URL Rewrite 2, static content, the site root and permitted configuration sections. Ask the host about locked settings. |
