@@ -1,0 +1,19 @@
+project_id = "karuna"
+[api]
+enabled = true
+schemas = ["public"]
+max_rows = 100
+[db]
+major_version = 17
+[db.seed]
+enabled = false
+[functions.exchange]
+verify_jwt = false
+[auth]
+site_url = "http://127.0.0.1:5173"
+[auth.email]
+enable_signup = false
+enable_confirmations = true
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

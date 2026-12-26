@@ -1,0 +1,16 @@
+/needs /app.html 200
+/needs/* /app.html 200
+/organizations /app.html 200
+/organizations/* /app.html 200
+/dashboard /app.html 200
+/dashboard/* /app.html 200
+/how /app.html 200
+/trust /app.html 200
+/help /app.html 200
+/contact /app.html 200
+/terms /app.html 200
+/privacy /app.html 200
+/about /app.html 200
+/login /app.html 200
+/auth /app.html 200
+/recover /app.html 200

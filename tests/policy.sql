@@ -1,0 +1,14 @@
+select plan(12);
+select ok(not has_schema_privilege('anon','app','usage'),'anonymous cannot enter app');
+select ok(not has_schema_privilege('authenticated','app','usage'),'member cannot enter app');
+select ok(not has_table_privilege('authenticated','app.roles','update'),'cannot edit roles');
+select ok(not has_table_privilege('anon','app.media','select'),'private paths inaccessible');
+select ok(not has_function_privilege('authenticated','public.command(uuid,boolean,text,jsonb,uuid)','execute'),'cannot inject actor');
+select ok(not has_function_privilege('anon','public.media_path(uuid,boolean,uuid)','execute'),'cannot request storage path');
+select ok(has_function_privilege('anon','public.browse(text,jsonb)','execute'),'anonymous public read');
+select ok(has_function_privilege('service_role','public.command(uuid,boolean,text,jsonb,uuid)','execute'),'server execution');
+select is((select count(*) from pg_tables where schemaname='app' and not rowsecurity),0::bigint,'RLS enabled everywhere');
+select is((select count(distinct province) from app.locations),9::bigint,'nine provinces');
+select is((select count(*) from app.locations),25::bigint,'districts');
+select is((select money from app.settings),false,'money off');
+select * from finish();
