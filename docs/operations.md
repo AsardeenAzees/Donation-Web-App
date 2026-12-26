@@ -172,6 +172,14 @@ Proceed only after a successful exit. Expect `index.html` for the public homepag
 
 ## 7. Upload one frontend
 
+### Existing donation-web-app Worker (GitHub)
+
+Cloudflare [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/) handles production pushes to `main` from any machine, including merges on GitHub. Local commits alone do not deploy. The separate manual Pages workflow is for Pages projects only. Supabase releases remain separate.
+
+1. In GitHub **Settings → Applications → Installed GitHub Apps → Cloudflare Workers and Pages → Configure**, keep the repository in the selected list.
+2. In the Worker’s **Settings → Builds → Production**, verify the repository, branch `main`, **Disable builds** off, include path `*`, root `/`, build `npm run build` and deploy `npx wrangler deploy`. Set `NODE_VERSION=24` and the public build variables from step 6. Keep private backend credentials in Supabase.
+3. Match the pushed commit to its Cloudflare check and active deployment. If no build appeared, check repository access and the disconnection warning first. Run the smoke checks in step 8 against the stable Worker URL. GitHub Actions verification runs independently, so require passing checks before merging to protect production.
+
 ### A. Cloudflare Pages
 
 ```powershell
