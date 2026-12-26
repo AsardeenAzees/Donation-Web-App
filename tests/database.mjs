@@ -12,6 +12,7 @@ async function restoreDrill(source) {
       ...[
         'settings',
         'profiles',
+        'sample_needs',
         'roles',
         'categories',
         'locations',
@@ -70,7 +71,7 @@ async function restoreDrill(source) {
           '))',
       )
     assert.deepEqual(await source.read(null, false, 'needs'), await target.read(null, false, 'needs'))
-    console.log('Restored and compared 24 local tables in a fresh database')
+    console.log(`Restored and compared ${tables.length} local tables in a fresh database`)
   } finally {
     await target.stop()
   }
@@ -104,6 +105,29 @@ const sql = async (q, args) => (await db.query(q, args)).rows
 const deny = (promise, code) => assert.rejects(promise, (e) => e.message === code)
 try {
   await pgTap(db)
+  const client = await db.pool.connect()
+  try {
+    await client.query('begin')
+    await client.query(
+      "insert into app.sample_needs values ($1,1,'Sample desks','Education','Kandy','Kandy','Desks','Goods','sets',30,'Fictional example')",
+      [uid(1)],
+    )
+    await client.query('set local role authenticated')
+    const samples = async (id) => {
+      await client.query("select set_config('request.jwt.claim.sub',$1,true)", [uid(id)])
+      return (await client.query('select public.sample_needs() as rows')).rows[0].rows
+    }
+    assert.deepEqual(await samples(2), [])
+    const own = await samples(1)
+    assert.equal(own.length, 1)
+    assert.equal(own[0].title, 'Sample desks')
+    assert.ok(!('owner' in own[0]))
+    await client.query('set local role anon')
+    await assert.rejects(client.query('select public.sample_needs()'), /permission denied/)
+  } finally {
+    await client.query('rollback')
+    client.release()
+  }
   await assert.rejects(db.query('set role anon; select * from app.profiles'), /permission denied/)
   await db.query('reset role')
   await deny(get(0, 'mine'), 'FORBIDDEN')

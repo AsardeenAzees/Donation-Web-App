@@ -1,13 +1,59 @@
 import { useState, type ReactNode } from 'react'
 import { Navigate, NavLink, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAccount, useData } from './api'
+import { supa, useAccount, useData } from './api'
+import { useQuery } from '@tanstack/react-query'
 import { t } from './i18n'
 import { Action, Check, Field, Pager, Popup, State } from './ui'
 import type { Admin, Application, Need, Offer, Ticket } from './model'
 import { Create, Apply, ManageNeed, Verification } from './Requests'
 import { MFA, Profile, Settings, SignOut } from './Auth'
 import { Card } from './Discovery'
+
+type SampleNeed = Pick<Need, 'title' | 'category' | 'district' | 'location' | 'description'> & {
+  slot: number
+  item: string
+  target: number
+  method: string
+  unit: string
+}
+
+function PrivateSamples() {
+  const me = useAccount()
+  const q = useQuery({
+    queryKey: ['private-samples', me.userId],
+    queryFn: async () => {
+      if (!supa) return []
+      const { data, error } = await supa.rpc('sample_needs').abortSignal(AbortSignal.timeout(12000))
+      if (error) throw Error('SERVICE')
+      return data as SampleNeed[]
+    },
+  })
+  if (!q.error && !q.data?.length) return null
+  return (
+    <section className="stack">
+      <h2>{t('Private samples')}</h2>
+      <State error={q.error} retry={q.refetch}>
+        <p className="notice">{t('Fictional examples. Only you can see them. Donations are disabled.')}</p>
+        <div className="cards">
+          {q.data?.map((sample) => (
+            <article key={sample.slot} className="panel stack">
+              <p className="small">
+                {t(sample.category)} · {sample.location}
+              </p>
+              <h3>{sample.title}</h3>
+              <p>{sample.description}</p>
+              <strong>
+                {sample.item} · {sample.target} {sample.unit}
+              </strong>
+              <span>{t(sample.method)}</span>
+            </article>
+          ))}
+        </div>
+      </State>
+    </section>
+  )
+}
 function List<T extends { id: string }>({
   section,
   render,
@@ -338,6 +384,7 @@ function Content({ s }: { s: string }) {
         <>
           {s === 'mine' && <Create />}
           <List<Need> section={s} render={(n) => <ManageNeed n={n} review={s === 'moderation'} />} />
+          {s === 'mine' && supa && <PrivateSamples />}
         </>
       )
     case 'saved':

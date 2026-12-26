@@ -16,7 +16,8 @@ Playwright passed 15/15 in the first complete cross-browser run. After final edi
 | Accessibility and responsive | tests/app.spec.ts | Home axe WCAG A/AA tags and document widths at 320, 390, 768 and 1280. Additional desktop and mobile visual review |
 | Forms, localization and status logic | tests/components.test.tsx | Five Vitest/Testing Library tests covering boundary quantities, paging, state-dependent actions, errors and language switch |
 | Incident controls | tests/database.mjs | Pausing offers, suspending and reactivating accounts and organizations, hiding suspended needs, money disabled |
-| Recovery | tests/database.mjs | Export and restore 24 tables into a second empty disposable PostgreSQL cluster, compare rows, reset sequences and compare public projection |
+| Private samples | tests/database.mjs | Owner read, cross-account isolation and anonymous denial for fictional examples |
+| Recovery | tests/database.mjs | Export and restore 25 tables into a second empty disposable PostgreSQL cluster, compare rows, reset sequences and compare public projection |
 | Deployment | .github/workflows/quality.yml and scripts/smoke.mjs | Local build with CI-only public parameters, separate operator-gated deployment and read-only post-release checks |
 
 A separate Chrome check at 320 and 768 CSS pixels found no document overflow on discovery, organizations, staff verification, moderation, administration, settings, the application dialog, notifications or help. Additional axe checks reported no violations in the selected tags on discovery, administration and settings.

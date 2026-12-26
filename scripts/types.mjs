@@ -11,12 +11,16 @@ try {
     .map(
       (fn) =>
         fn.proname +
-        ': {Args:{' +
-        fn.args
-          .split(', ')
-          .map((t, i) => fn.proargnames[i] + ':' + map[t])
-          .join(';') +
-        '};Returns:' +
+        ': {Args:' +
+        (fn.args
+          ? '{' +
+            fn.args
+              .split(', ')
+              .map((t, i) => fn.proargnames[i] + ':' + map[t])
+              .join(';') +
+            '}'
+          : 'Record<string, never>') +
+        ';Returns:' +
         map[fn.result] +
         '}',
     )

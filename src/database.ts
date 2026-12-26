@@ -11,6 +11,7 @@ export type Database = {
         Returns: Json
       }
       media_path: { Args: { actor: string; assured: boolean; file_id: string }; Returns: string }
+      sample_needs: { Args: Record<string, never>; Returns: Json }
     }
     Enums: Record<never, never>
     CompositeTypes: Record<never, never>

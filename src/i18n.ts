@@ -2,6 +2,12 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 export const languages = { en: 'English', si: 'සිංහල', ta: 'தமிழ்' }
 const rows = [
+  ['Private samples', 'පෞද්ගලික උදාහරණ', 'தனிப்பட்ட மாதிரிகள்'],
+  [
+    'Fictional examples. Only you can see them. Donations are disabled.',
+    'මනඃකල්පිත උදාහරණ. ඔබට පමණක් දැකිය හැකිය. පරිත්‍යාග අක්‍රිය කර ඇත.',
+    'கற்பனை எடுத்துக்காட்டுகள். உங்களுக்கு மட்டுமே தெரியும். நன்கொடைகள் முடக்கப்பட்டுள்ளன.',
+  ],
   ['Home', 'මුල් පිටුව', 'முகப்பு'],
   ['Explore needs', 'අවශ්‍යතා සොයන්න', 'தேவைகளை ஆராயுங்கள்'],
   ['Organizations', 'සංවිධාන', 'நிறுவனங்கள்'],
@@ -54,16 +60,14 @@ const rows = [
   ['Trust and safety', 'විශ්වාසය සහ ආරක්ෂාව', 'நம்பிக்கை மற்றும் பாதுகாப்பு'],
 ]
 const dict = (n: number) => Object.fromEntries(rows.map((row) => [row[0], row[n]]))
-void i18n
-  .use(initReactI18next)
-  .init({
-    lng: import.meta.env.SSR ? 'en' : localStorage.getItem('language') || 'en',
-    fallbackLng: 'en',
-    keySeparator: false,
-    nsSeparator: false,
-    interpolation: { escapeValue: false },
-    resources: { en: { translation: dict(0) }, si: { translation: dict(1) }, ta: { translation: dict(2) } },
-  })
+void i18n.use(initReactI18next).init({
+  lng: import.meta.env.SSR ? 'en' : localStorage.getItem('language') || 'en',
+  fallbackLng: 'en',
+  keySeparator: false,
+  nsSeparator: false,
+  interpolation: { escapeValue: false },
+  resources: { en: { translation: dict(0) }, si: { translation: dict(1) }, ta: { translation: dict(2) } },
+})
 export function language(code: string) {
   if (code in languages) {
     localStorage.setItem('language', code)

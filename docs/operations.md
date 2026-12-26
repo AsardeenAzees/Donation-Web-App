@@ -13,7 +13,7 @@
 | Web UI | Pages **or** a dedicated IIS website | Contents of a newly built `dist` folder |
 | Permanent database | Supabase hosted PostgreSQL, project targets PostgreSQL 17 | Project URL and publishable key for the browser. A separate database password for administration |
 | Google accounts, sessions and staff TOTP | Supabase Auth | Google web client ID and secret in Supabase |
-| Requests, profiles, approvals, offers, cases and audit | PostgreSQL private `app` schema | The four repository migrations, applied once |
+| Requests, profiles, approvals, offers, cases and audit | PostgreSQL private `app` schema | The repository migrations, applied once |
 | Evidence and approved images | Private Supabase Storage bucket `evidence` | Created by migration, maximum 2 MB JPEG uploads |
 | Writes and signed file links | Supabase Edge Function `exchange` | Exact site origin and Turnstile secret |
 | Spam prevention | Cloudflare Turnstile, including on IIS | Public site key at build time and secret in the function |
@@ -81,7 +81,7 @@ npx.cmd supabase link --project-ref $ProjectRef
 npx.cmd supabase db push --remote --dry-run
 ```
 
-5. Review the preview. On a new database it should propose the [four SQL migrations](../supabase/migrations/) for schema, rules, commands and reads. If you see unrelated migrations, an existing database you do not recognize or a history mismatch, stop. Back up any existing project first. After confirming the target, apply them.
+5. Review the preview. On a new database it should propose the [SQL migrations](../supabase/migrations/) for schema, rules, commands, reads and private samples. If you see unrelated migrations, an existing database you do not recognize or a history mismatch, stop. Back up any existing project first. After confirming the target, apply them.
 
 ```powershell
 npx.cmd supabase db push --remote
@@ -195,7 +195,7 @@ From the same PowerShell session, use the public settings from the build.
 node --env-file=.env.local scripts/smoke.mjs "$Site"
 ```
 
-A pass confirms four HTTPS pages, CSP, the anonymous read API and rejection of an anonymous write. It does not test real OAuth, MFA or file access. Manually check these on an isolated staging deployment.
+A pass confirms six HTTPS routes, profile preflight, CSP, the anonymous read API and rejection of an anonymous write. It does not test real OAuth, MFA or file access. Manually check these on an isolated staging deployment.
 
 - Open the site in a private window. Expect **Continue with Google**, never the fictional account selector. Sign in, accept both policies and save your profile. Refresh and sign out. Verify the user in Supabase Authentication and the matching UUID in `app.profiles`.
 - Test a cancelled Google login. Ensure a normal account cannot reach admin controls. Test captcha expiry. A closed site can still accept sign-ins and verification data. Keep testing restricted to authorized people using fictional information.
@@ -222,7 +222,7 @@ commit;
 | Symptom | Check first |
 | --- | --- |
 | CLI tries a local database or Docker | Confirm the locked CLI version, linked reference and `db push --remote`. Use `--use-api` for the function. |
-| Missing table, function or blank landing page | Check all four migrations on the same Supabase project as the public key. Verify Data API access to `public` and whether the Free project is paused. |
+| Missing table, function or blank landing page | Check all migrations on the same Supabase project as the public key. Verify Data API access to `public` and whether the Free project is paused. |
 | Google redirect mismatch | Google must point at the Supabase callback. Supabase must allow the frontend's exact `/auth` URL. Verify test-user membership. |
 | Login works but profile save fails | Check the browser Network tab for `OPTIONS /functions/v1/exchange`. A 404 with `NOT_FOUND` means the function is missing on the targeted project. Deploy it using step 5. For 403 check `SITE_ORIGIN` against the exact browser origin without a trailing slash. For `CAPTCHA`, verify the widget hostname and the paired site key and `TURNSTILE_SECRET`. |
 | Cloudflare sends the user to `/app` on sign-in or refresh | Keep the 200 rewrites in `public/_redirects` pointed at `/app`. Workers redirects explicit `/app.html` to its extensionless URL. Rebuild and check that `/auth` and `/dashboard` return 200 directly. |
